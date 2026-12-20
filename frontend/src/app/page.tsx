@@ -1,171 +1,96 @@
 import Link from "next/link";
-import {
-  ArrowRight,
-  CheckCircle2,
-  FileSearch,
-  Globe,
-  Kanban,
-  ShieldCheck,
-  Sparkles,
-  Target,
-} from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { ArrowRight, ClipboardList, FileSearch, Layers3, Sparkles, Target } from "lucide-react";
+import { Brand } from "@/components/layout/brand";
+import { ResumeIllustration } from "@/components/layout/resume-illustration";
 
-const CAPABILITIES = [
-  {
-    icon: FileSearch,
-    title: "9-Category ATS Readiness Engine",
-    description:
-      "Structural PDF & DOCX diagnostics using PyMuPDF and python-docx. Evaluates contact placement, layout hazards, action verbs, and metric density separately from job matching.",
-  },
-  {
-    icon: Globe,
-    title: "Authorized Multi-Source Job Aggregation",
-    description:
-      "Modular adapters for Greenhouse, Lever, Ashby, Adzuna, and Remotive with deduplication, expiration tracking, and clear posting vs. collection timestamps.",
-  },
-  {
-    icon: Target,
-    title: "Transparent Hybrid Compatibility Scoring",
-    description:
-      "Combines exact skill coverage, pgvector semantic similarity, experience relevance, and qualification checks with configurable transparent weights (30/20/15/10/10/10/5).",
-  },
-  {
-    icon: Sparkles,
-    title: "Grounded AI Resume Improver",
-    description:
-      "Before-and-after bullet rewrites and keyword recommendations grounded strictly in your uploaded experience—never inventing employers, skills, or metrics.",
-  },
-  {
-    icon: Kanban,
-    title: "7-Stage Career Application Tracker",
-    description:
-      "Manage opportunities from Interested and Saved through Assessment, Interview, and Offer with chronological notes and pipeline analytics.",
-  },
-  {
-    icon: ShieldCheck,
-    title: "Privacy-First Security Architecture",
-    description:
-      "Row-level data isolation, magic-byte & macro upload defenses, PII-redacted logging, and one-click permanent document deletion from S3 storage.",
-  },
+const FEATURES = [
+  { icon: FileSearch, title: "Resume analysis", text: "Review a nine-category readiness report and see where your document can improve.", color: "#f3bf55" },
+  { icon: Layers3, title: "Resume library", text: "Keep your uploaded resumes and structured profiles together in one workspace.", color: "#a9cdb6" },
+  { icon: ClipboardList, title: "Application tracker", text: "Follow opportunities from interested through interview and offer.", color: "#efaa8e" },
 ];
 
 export default function LandingPage() {
   return (
-    <div className="min-h-screen bg-navy-950 text-slate-100 flex flex-col">
-      <header className="border-b border-slate-800/80 bg-navy-950/90 backdrop-blur sticky top-0 z-30">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
-          <div className="flex items-center gap-3">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-500/15 border border-sky-400/30 text-sky-400 font-mono font-bold text-sm">
-              TL
-            </div>
-            <span className="text-base font-semibold tracking-tight text-slate-50">
-              TalentLens
-            </span>
-            <Badge variant="neutral" className="hidden sm:inline-flex font-mono text-[11px]">
-              v1.0 SaaS
-            </Badge>
-          </div>
-          <div className="flex items-center gap-3">
-            <Link href="/login">
-              <Button variant="ghost" size="sm">
-                Sign in
-              </Button>
+    <div className="min-h-screen bg-navy-950 text-slate-100">
+      <header className="border-b-2 border-[#29251f] bg-[#fff6e4]">
+        <div className="mx-auto flex min-h-[76px] max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
+          <Brand />
+          <nav className="flex items-center gap-3 sm:gap-6" aria-label="Main navigation">
+            <a href="#features" className="hidden font-bold sm:inline">Explore features</a>
+            <Link href="/login" className="font-bold">Sign in</Link>
+            <Link href="/register" className="retro-sticker inline-flex items-center gap-2 rounded-full bg-[#c83a24] px-4 py-2.5 text-sm font-bold text-[#fff6e4] transition-transform hover:-translate-y-0.5">
+              Get started <ArrowRight size={16} />
             </Link>
-            <Link href="/register">
-              <Button size="sm">
-                Get Started
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Button>
-            </Link>
-          </div>
+          </nav>
         </div>
       </header>
-
-      <main className="flex-1">
-        <section className="mx-auto max-w-7xl px-6 pt-20 pb-16">
-          <div className="max-w-3xl">
-            <Badge variant="default" className="mb-5">
-              AI-Powered ATS Resume Analyzer & Job Intelligence Platform
-            </Badge>
-            <h1 className="text-4xl font-semibold tracking-tight text-slate-50 sm:text-5xl leading-[1.14]">
-              Understand how your resume parses, reads, and aligns with real engineering & enterprise roles.
+      <main>
+        <section className="mx-auto grid max-w-7xl items-center gap-10 px-5 py-12 sm:px-8 md:grid-cols-[1.05fr_0.95fr] md:py-20 lg:gap-16 lg:py-24">
+          <div>
+            <div className="retro-sticker mb-6 inline-flex -rotate-2 items-center gap-2 rounded-full bg-[#e5aa37] px-4 py-1.5 font-mono text-xs font-bold uppercase tracking-wider">
+              <Sparkles size={15} /> Career workspace
+            </div>
+            <h1 className="retro-display text-[clamp(3.5rem,7.5vw,7rem)]">
+              Your resume,<br />
+              <span className="italic text-[#c83a24]">in focus.</span>
             </h1>
-            <p className="mt-5 text-lg text-slate-400 leading-relaxed">
-              Upload your PDF or DOCX resume for instant structural diagnostics and 9-category ATS readiness scoring—then compare against verified listings with transparent, evidence-grounded compatibility breakdowns.
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-300">
+              Understand your resume’s ATS readiness, explore clear feedback, and keep your job applications organized in TalentLens.
             </p>
-            <div className="mt-8 flex flex-wrap items-center gap-3.5">
-              <Link href="/register">
-                <Button size="lg">
-                  Analyze Your Resume
-                  <ArrowRight className="h-4 w-4" />
-                </Button>
+            <div className="mt-8 flex flex-wrap items-center gap-4">
+              <Link href="/register" className="retro-sticker inline-flex items-center gap-3 rounded-full bg-[#c83a24] px-6 py-3.5 font-bold text-[#fff6e4] transition-transform hover:-translate-y-0.5">
+                Analyze your resume <ArrowRight size={19} />
               </Link>
-              <Link href="/login">
-                <Button variant="secondary" size="lg">
-                  Sign In to Workspace
-                </Button>
+              <Link href="/login" className="inline-flex items-center gap-2 rounded-full border-2 border-[#29251f] px-5 py-3 font-bold hover:bg-[#eddcbd]">
+                Sign in
               </Link>
             </div>
-            <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-slate-400">
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
-                PDF & DOCX structural parsing
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
-                Zero fabricated job listings or resume claims
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
-                Transparent estimated compatibility rubric
-              </span>
-            </div>
+            <p className="mt-6 font-mono text-xs font-bold uppercase tracking-wider text-slate-400">PDF + DOCX · Nine scoring categories</p>
           </div>
+          <ResumeIllustration />
         </section>
-
-        <section className="border-t border-slate-800/70 bg-navy-900/40 py-16">
-          <div className="mx-auto max-w-7xl px-6">
-            <div className="mb-10">
-              <h2 className="text-xl font-semibold tracking-tight text-slate-100">
-                Engineered for Career Precision
-              </h2>
-              <p className="mt-1.5 text-sm text-slate-400">
-                Clean separation between general document parseability and job-specific requirement alignment.
-              </p>
+        <div className="retro-marquee py-3" aria-label="Resume analysis, clear feedback, application tracking">
+          <div className="retro-marquee-track" aria-hidden="true">
+            {[0, 1].map((copy) => (
+              <div key={copy} className="flex shrink-0 items-center gap-6 pr-6 font-mono text-sm font-bold uppercase tracking-[.16em]">
+                {Array.from({ length: 3 }, (_, i) => (
+                  <span key={i} className="flex items-center gap-6">Resume analysis <span>✳</span> Clear feedback <span>✳</span> Application tracking <span>✳</span></span>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+        <section id="features" className="mx-auto max-w-7xl px-5 py-16 sm:px-8">
+          <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="font-mono text-xs font-bold uppercase tracking-widest text-[#a52d1d]">The toolkit</p>
+              <h2 className="retro-display mt-2 text-4xl sm:text-5xl">Explore TalentLens</h2>
             </div>
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {CAPABILITIES.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <div
-                    key={item.title}
-                    className="rounded-xl border border-slate-800/80 bg-navy-900/90 p-6 transition-colors hover:border-slate-700"
-                  >
-                    <div className="mb-4 inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-700/80 bg-navy-850 text-sky-400">
-                      <Icon className="h-4 w-4" />
-                    </div>
-                    <h3 className="text-sm font-semibold text-slate-100">
-                      {item.title}
-                    </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-slate-400">
-                      {item.description}
-                    </p>
-                  </div>
-                );
-              })}
-            </div>
+            <p className="max-w-sm text-sm leading-relaxed text-slate-400">A practical workspace for reviewing documents and managing your search.</p>
+          </div>
+          <div className="grid gap-5 md:grid-cols-3">
+            {FEATURES.map(({ icon: Icon, title, text, color }, index) => (
+              <article key={title} className="retro-sticker rounded-[22px] p-6" style={{ backgroundColor: color }}>
+                <div className="mb-7 flex items-center justify-between">
+                  <span className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-[#29251f] bg-[#fff6e4]"><Icon size={24} /></span>
+                  <span className="font-mono text-xs font-bold">0{index + 1}</span>
+                </div>
+                <h3 className="retro-display text-3xl">{title}</h3>
+                <p className="mt-3 text-sm font-medium leading-relaxed">{text}</p>
+              </article>
+            ))}
+          </div>
+          <div className="mt-12 flex items-center gap-3 rounded-2xl border-2 border-[#29251f] bg-[#fff6e4] p-5">
+            <Target className="shrink-0 text-[#a52d1d]" size={23} />
+            <p className="text-sm leading-relaxed">Readiness scores are TalentLens estimates. They do not represent an employer’s internal ATS ranking.</p>
           </div>
         </section>
       </main>
-
-      <footer className="border-t border-slate-800/80 bg-navy-950 py-8">
-        <div className="mx-auto flex max-w-7xl flex-col sm:flex-row items-center justify-between gap-4 px-6 text-xs text-slate-500">
-          <span>TalentLens Career Intelligence Platform</span>
-          <span>
-            Compatibility scores are transparent analytical estimates—not internal vendor scores of Greenhouse, Lever, or Ashby.
-          </span>
+      <footer className="border-t-2 border-[#29251f]">
+        <div className="retro-checker h-3" />
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-5 py-6 sm:px-8">
+          <Brand />
+          <span className="font-mono text-xs font-bold uppercase tracking-wider">Career workspace</span>
         </div>
       </footer>
     </div>

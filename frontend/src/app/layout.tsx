@@ -14,7 +14,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="dark">
+    <html lang="en">
       <body className="min-h-screen bg-navy-950 font-sans text-slate-100">
         <AuthProvider>{children}</AuthProvider>
       </body>

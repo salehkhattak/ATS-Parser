@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { Brand } from "@/components/layout/brand";
 import { AlertCircle, ArrowRight, Loader2, ShieldCheck } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 import { Button } from "@/components/ui/button";
@@ -38,15 +39,8 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-navy-950 px-4 py-12">
-      <Link href="/" className="mb-8 flex items-center gap-2.5">
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-500/15 border border-sky-400/30 text-sky-400 font-mono font-bold text-sm">
-          TL
-        </div>
-        <span className="text-base font-semibold tracking-tight text-slate-50">
-          TalentLens
-        </span>
-      </Link>
+    <div className="flex min-h-screen flex-col items-center justify-center retro-auth-bg px-4 py-12">
+      <div className="mb-8"><Brand /></div>
 
       <Card className="w-full max-w-md border-slate-800/90 bg-navy-900">
         <CardHeader className="space-y-1.5">
