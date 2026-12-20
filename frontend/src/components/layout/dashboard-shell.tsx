@@ -4,21 +4,12 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Briefcase,
-  FileText,
-  Kanban,
-  LayoutDashboard,
-  LogOut,
-  Menu,
-  Settings,
-  Sparkles,
-  Target,
-  Upload,
-  X,
+  Briefcase, FileText, Kanban, LayoutDashboard, LogOut, Menu, Settings,
+  Sparkles, Target, Upload, X,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
+import { Brand } from "@/components/layout/brand";
 
 const NAV_ITEMS = [
   { label: "Overview", href: "/dashboard", icon: LayoutDashboard },
@@ -26,167 +17,74 @@ const NAV_ITEMS = [
   { label: "Job Discovery", href: "/dashboard/jobs", icon: Briefcase },
   { label: "Job Match", href: "/dashboard/matches", icon: Target },
   { label: "Resume Improver", href: "/dashboard/improver", icon: Sparkles },
-  {
-    label: "Applications Tracker",
-    href: "/dashboard/applications",
-    icon: Kanban,
-  },
-  {
-    label: "Profile & Settings",
-    href: "/dashboard/settings",
-    icon: Settings,
-  },
+  { label: "Applications Tracker", href: "/dashboard/applications", icon: Kanban },
+  { label: "Profile & Settings", href: "/dashboard/settings", icon: Settings },
 ];
 
 export function DashboardShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { user, logout } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const activeItem = NAV_ITEMS.find(({ href }) =>
+    href === "/dashboard" ? pathname === href : pathname === href || pathname.startsWith(href + "/")
+  );
 
-  const isActiveRoute = (href: string) => {
-    if (href === "/dashboard") return pathname === "/dashboard";
-    return pathname === href || pathname.startsWith(`${href}/`);
-  };
+  const sidebar = (
+    <>
+      <div className="flex h-[76px] items-center justify-between border-b-2 border-[#29251f] px-5">
+        <Brand />
+        <button type="button" onClick={() => setMobileOpen(false)} className="rounded-full p-2 lg:hidden" aria-label="Close navigation"><X size={20} /></button>
+      </div>
+      <div className="retro-checker h-3" />
+      <nav aria-label="Workspace navigation" className="flex-1 space-y-1.5 px-3 py-5">
+        <p className="px-3 pb-2 font-mono text-[11px] font-bold uppercase tracking-[.18em] text-slate-400">Workspace</p>
+        {NAV_ITEMS.map(({ label, href, icon: Icon }) => {
+          const active = activeItem?.href === href;
+          return (
+            <Link key={href} href={href} onClick={() => setMobileOpen(false)}
+              aria-current={active ? "page" : undefined}
+              className={cn("flex items-center gap-3 rounded-xl border-2 px-3 py-2.5 text-sm font-bold transition-colors",
+                active ? "border-[#29251f] bg-[#e5aa37] text-[#29251f]" : "border-transparent text-slate-300 hover:border-slate-700 hover:bg-navy-850")}>
+              <Icon size={18} className="shrink-0" /> {label}
+            </Link>
+          );
+        })}
+      </nav>
+      <div className="border-t-2 border-[#29251f] p-4">
+        <div className="mb-3 truncate">
+          <div className="truncate font-bold">{user?.full_name}</div>
+          <div className="truncate text-xs text-slate-400">{user?.email}</div>
+        </div>
+        <button type="button" onClick={logout} className="flex w-full items-center gap-2 rounded-full border-2 border-[#29251f] px-4 py-2 text-sm font-bold hover:bg-navy-800">
+          <LogOut size={16} /> Sign out
+        </button>
+      </div>
+    </>
+  );
 
   return (
-    <div className="flex min-h-screen bg-navy-950 text-slate-100">
-      {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 border-r border-slate-800/80 bg-navy-900/95">
-        <div className="flex h-16 items-center gap-3 border-b border-slate-800/80 px-5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-500/15 border border-sky-400/30 text-sky-400 font-mono font-bold text-sm">
-            TL
-          </div>
-          <div>
-            <div className="text-sm font-semibold tracking-tight text-slate-50">
-              TalentLens
-            </div>
-            <div className="text-[11px] text-slate-500">
-              ATS & Job Intelligence
-            </div>
-          </div>
-        </div>
-
-        <nav className="flex-1 space-y-1 px-3 py-4">
-          {NAV_ITEMS.map((item) => {
-            const Icon = item.icon;
-            const active = isActiveRoute(item.href);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={cn(
-                  "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
-                  active
-                    ? "bg-sky-500/12 text-sky-300 border border-sky-500/25"
-                    : "text-slate-400 hover:bg-navy-850 hover:text-slate-100 border border-transparent"
-                )}
-              >
-                <Icon
-                  className={cn(
-                    "h-4 w-4 shrink-0",
-                    active ? "text-sky-400" : "text-slate-500"
-                  )}
-                />
-                <span>{item.label}</span>
-              </Link>
-            );
-          })}
-        </nav>
-
-        <div className="border-t border-slate-800/80 p-4">
-          <div className="mb-3 truncate">
-            <div className="truncate text-xs font-semibold text-slate-200">
-              {user?.full_name}
-            </div>
-            <div className="truncate text-[11px] text-slate-500">
-              {user?.email}
-            </div>
-          </div>
-          <Button
-            variant="outline"
-            size="sm"
-            className="w-full justify-start text-slate-400"
-            onClick={logout}
-          >
-            <LogOut className="h-3.5 w-3.5" />
-            Sign out
-          </Button>
-        </div>
-      </aside>
-
-      {/* Mobile Navigation Drawer */}
+    <div className="min-h-screen bg-navy-950 text-slate-100">
+      <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col border-r-2 border-[#29251f] bg-[#fff6e4] lg:flex">{sidebar}</aside>
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden">
-          <div
-            className="fixed inset-0 bg-black/70"
-            onClick={() => setMobileOpen(false)}
-          />
-          <aside className="fixed inset-y-0 left-0 flex w-64 flex-col border-r border-slate-800 bg-navy-900">
-            <div className="flex h-16 items-center justify-between border-b border-slate-800 px-5">
-              <span className="text-sm font-semibold text-slate-100">
-                TalentLens
-              </span>
-              <button
-                onClick={() => setMobileOpen(false)}
-                className="text-slate-400 hover:text-white"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-            <nav className="flex-1 space-y-1 px-3 py-4">
-              {NAV_ITEMS.map((item) => {
-                const Icon = item.icon;
-                const active = isActiveRoute(item.href);
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={() => setMobileOpen(false)}
-                    className={cn(
-                      "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium",
-                      active
-                        ? "bg-sky-500/15 text-sky-300"
-                        : "text-slate-400 hover:bg-navy-850 hover:text-slate-100"
-                    )}
-                  >
-                    <Icon className="h-4 w-4" />
-                    <span>{item.label}</span>
-                  </Link>
-                );
-              })}
-            </nav>
-          </aside>
+          <button type="button" aria-label="Close navigation" onClick={() => setMobileOpen(false)} className="absolute inset-0 bg-[#29251f]/60" />
+          <aside className="absolute inset-y-0 left-0 flex w-64 flex-col border-r-2 border-[#29251f] bg-[#fff6e4]">{sidebar}</aside>
         </div>
       )}
-
-      {/* Main Content Area */}
-      <div className="flex flex-1 flex-col lg:pl-64">
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-800/80 bg-navy-950/90 px-4 sm:px-8 backdrop-blur">
+      <div className="flex min-h-screen flex-col lg:pl-64">
+        <header className="sticky top-0 z-20 flex min-h-[76px] items-center justify-between gap-3 border-b-2 border-[#29251f] bg-[#fff6e4] px-4 sm:px-8">
           <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => setMobileOpen(true)}
-              className="rounded-lg p-2 text-slate-400 hover:bg-navy-850 hover:text-white lg:hidden"
-            >
-              <Menu className="h-5 w-5" />
-            </button>
-            <div className="text-sm font-medium text-slate-300">
-              {NAV_ITEMS.find((n) => isActiveRoute(n.href))?.label ??
-                "Workspace"}
+            <button type="button" aria-label="Open navigation" onClick={() => setMobileOpen(true)} className="rounded-full border-2 border-[#29251f] p-2 lg:hidden"><Menu size={20} /></button>
+            <div>
+              <div className="font-mono text-[10px] font-bold uppercase tracking-[.18em] text-[#a52d1d]">TalentLens workspace</div>
+              <div className="retro-display text-2xl">{activeItem?.label ?? "Workspace"}</div>
             </div>
           </div>
-
-          <div className="flex items-center gap-3">
-            <Link href="/dashboard/resumes">
-              <Button size="sm" variant="secondary">
-                <Upload className="h-3.5 w-3.5 text-sky-400" />
-                Upload Resume
-              </Button>
-            </Link>
-          </div>
+          <Link href="/dashboard/resumes" className="retro-sticker inline-flex items-center gap-2 rounded-full bg-[#c83a24] px-4 py-2.5 text-sm font-bold text-[#fff6e4]">
+            <Upload size={16} /> <span className="hidden sm:inline">Upload resume</span><span className="sm:hidden">Upload</span>
+          </Link>
         </header>
-
-        <main className="flex-1 px-4 py-6 sm:px-8 sm:py-8">
+        <main className="flex-1 px-4 py-7 sm:px-8 sm:py-9">
           <div className="mx-auto max-w-7xl">{children}</div>
         </main>
       </div>
