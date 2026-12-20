@@ -4,34 +4,108 @@
 
 @layer base {
   :root {
-    color-scheme: dark;
-    --font-sans: "Inter", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont,
-      "Segoe UI", Roboto, sans-serif;
-    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco,
-      Consolas, monospace;
+    color-scheme: light;
+    --font-sans: "Trebuchet MS", Arial, sans-serif;
+    --font-mono: "Courier New", monospace;
+    --ink: #29251f;
+    --cream: #f8eed9;
+    --red: #c83a24;
+    --teal: #24786d;
+    --mustard: #e5aa37;
   }
 
   body {
-    @apply bg-navy-950 text-slate-100 antialiased selection:bg-sky-500/25 selection:text-sky-200;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    @apply bg-navy-950 text-slate-100 antialiased;
+    margin: 0;
+  }
+
+  ::selection {
+    background: #e5aa37;
+    color: #29251f;
+  }
+
+  :focus-visible {
+    outline: 3px solid #24786d;
+    outline-offset: 3px;
   }
 }
 
-/* Crisp custom scrollbars */
-::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  opacity: .15;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' opacity='.45' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-::-webkit-scrollbar-track {
-  background: #070b14;
+.retro-display {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 900;
+  letter-spacing: -.065em;
+  line-height: .95;
 }
 
-::-webkit-scrollbar-thumb {
-  background: #1e293b;
-  border-radius: 4px;
+.retro-checker {
+  background-color: var(--cream);
+  background-image: conic-gradient(var(--ink) 25%, transparent 0 50%, var(--ink) 0 75%, transparent 0);
+  background-size: 24px 24px;
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: #334155;
+.retro-marquee {
+  overflow: hidden;
+  border-block: 2px solid var(--ink);
+  background: var(--mustard);
+  color: var(--ink);
 }
+
+.retro-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 32s linear infinite;
+}
+
+.retro-marquee:hover .retro-marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
+
+.retro-hero-art {
+  background: repeating-conic-gradient(from -12deg at 50% 52%, #e8ac3d 0deg 12deg, #f1c465 12deg 24deg);
+  border: 2px solid var(--ink);
+  box-shadow: 7px 7px 0 var(--ink);
+}
+
+.retro-sticker {
+  border: 2px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+.retro-auth-bg {
+  background-color: var(--cream);
+  background-image: repeating-linear-gradient(135deg, transparent 0 32px, #e9d7b4 32px 34px);
+}
+
+main h1:not(.retro-display) {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 700;
+  letter-spacing: -.045em;
+}
+
+/* Keep dropdowns and native controls readable in the light palette. */
+select, textarea {
+  color-scheme: light;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .retro-marquee-track { animation: none; }
+  *, *::before, *::after { scroll-behavior: auto !important; }
+}
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: #f2e3c8; }
+::-webkit-scrollbar-thumb { background: #a99781; border-radius: 8px; }
