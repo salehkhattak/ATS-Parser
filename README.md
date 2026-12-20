@@ -1,66 +1,83 @@
-# AI Resume Screening
+# TalentLens — AI-Powered ATS Resume Analyzer & Job Intelligence Platform
 
-An ATS-style command-line tool that extracts information from PDF and DOCX resumes, compares each candidate with an embedded DevOps Engineer job description, and ranks candidates using the Groq API.
+A full-stack, production-oriented SaaS platform combining an **AI-powered ATS Resume Analyzer**, **Authorized Multi-Source Job Aggregation Engine**, **Transparent Hybrid Job Matching System**, **Grounded Resume Improver**, and **Career Application Tracker**.
 
-## How it works
+---
 
-1. Loads `GROQ_API_KEY` from the environment or a `.env` file and creates a Groq client.
-2. Sends the embedded job description to the configured Groq model and validates the structured response with Pydantic.
-3. Finds supported resumes in the project's `resume/` directory and extracts text from each PDF or DOCX file.
-4. Sends each resume's text to Groq to extract structured candidate details.
-5. Sends the structured job and candidate data to Groq for a match score, matching/missing skills, and a verdict.
-6. Sorts candidates by score and prints the top two and lowest two candidates.
+## Documentation Index
 
-The main pipeline is in `resume_parser.py`. Its data flow is:
+- [System Architecture & Folder Structure](docs/ARCHITECTURE.md)
+- [Database Schema (PostgreSQL 16 + `pgvector`, 15 Tables)](docs/DATABASE_SCHEMA.md)
+- [REST API Contracts (`/api/v1`)](docs/API_CONTRACTS.md)
+- [UI Design System, Page Hierarchy & 7-Phase Roadmap](docs/UI_ARCHITECTURE_AND_ROADMAP.md)
 
-```text
-Job description -> structured job
-Resume file -> extracted text -> structured resume
-Structured job + structured resume -> match result
-All match results -> ranked terminal output
-```
+---
 
-## Requirements
+## Technology Stack
 
-- Python 3.11 or newer
-- [uv](https://docs.astral.sh/uv/) for dependency management
-- A Groq API key
+- **Frontend**: Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS, `shadcn/ui` primitives, Recharts, Lucide Icons
+- **Backend**: Python 3.12, FastAPI, Pydantic v2, SQLAlchemy 2.0, Alembic
+- **Database & Vector Search**: PostgreSQL 16 + `pgvector` (with seamless SQLite fallback for local standalone testing)
+- **Document & AI Pipeline**: `PyMuPDF` (`fitz`), `python-docx`, OpenAI API / Google Gemini API / Groq API + deterministic grounded NLP fallback
+- **Infrastructure**: Docker, Docker Compose, Redis 7, Celery + Celery Beat, MinIO (S3-compatible object storage), GitHub Actions CI
 
-## Setup
+---
 
-From this directory, install the declared project dependencies:
+## Quick Start (Docker Compose — Full Production Topology)
 
+1. Copy `.env.example` to `.env` and set a strong `SECRET_KEY` (and optional `OPENAI_API_KEY` or `GEMINI_API_KEY`):
+   ```powershell
+   Copy-Item .env.example .env
+   ```
+2. Launch PostgreSQL (`pgvector`), Redis, MinIO S3 storage, FastAPI backend, Celery worker/beat, and Next.js frontend:
+   ```powershell
+   docker compose up --build
+   ```
+3. Open:
+   - **Web Application**: http://localhost:3000
+   - **OpenAPI / Swagger UI**: http://localhost:8000/docs
+   - **MinIO Object Console**: http://localhost:9001
+
+---
+
+## Standalone Local Development (Without Docker)
+
+### 1. Backend (`backend/`)
 ```powershell
-uv sync --package project --inexact
+cd backend
+uv sync --all-extras
+uv run alembic upgrade head
+uv run uvicorn app.main:app --reload --port 8000
 ```
 
-Create a `.env` file in this directory and add your API key:
-
-```dotenv
-GROQ_API_KEY=your_groq_api_key
-```
-
-Put PDF or DOCX resumes you are authorized to process in `resume/`. Resume documents are intentionally excluded from version control because they may contain personal information. Unsupported file types are ignored.
-
-## Run
-
-Run the resume-screening pipeline from this directory:
-
+Run backend linter & test suite:
 ```powershell
-uv run --no-sync --package project python resume_parser.py
+cd backend
+uv run ruff check app tests
+uv run pytest -v
 ```
 
-The package's configured console command is also available:
-
+### 2. Frontend (`frontend/`)
 ```powershell
-uv run --no-sync --package project project
+cd frontend
+npm install
+npm run dev
 ```
 
-That console command currently prints a greeting; it does not start the resume-screening pipeline.
+---
 
-## Output and notes
+## Current Implementation Status
 
-- Results are printed in the terminal; the program does not write a report file.
-- The script waits five seconds between its parse and scoring requests for each resume.
-- The job description and candidate data are processed by the configured Groq model. Do not run the pipeline on resumes unless you are authorized to share their contents with that service.
-- Match scores are model-generated screening assistance, not a hiring decision. Review candidate materials independently.
+- **Phase 1 (Project Foundation) — Completed**:
+  - Modular repository structure (`backend/`, `frontend/`, `docs/`, `.github/workflows/ci.yml`, `docker-compose.yml`).
+  - Complete 15-table relational + `pgvector` schema & Alembic migration (`0001_initial_schema`).
+  - Bcrypt password hashing, JWT authentication (`/register`, `/login`, `/me`), user profile management, sliding-window rate limiting, PII-redacted logging, and S3/local object storage.
+  - Executive dark-navy Next.js design system and 7-module authenticated workspace shell.
+- **Phase 2 (Resume Intelligence) — Completed**:
+  - Strict `.pdf` and `.docx` upload validator (magic-byte check, size cap, macro/zip-bomb/XXE rejection, PDF `/JavaScript` & `/Launch` blocking).
+  - Structural document parser (`PyMuPDF` + `python-docx`) with layout, multi-column, table, and header-trapped contact diagnostics.
+  - Structured JSON candidate profile extraction across all 11 candidate domains + skill corroboration (`evidenced_in_experience`).
+  - 9-category General ATS Readiness Engine strictly separated from job-specific compatibility scoring, rendered with Recharts visualizations and user-controlled permanent deletion.
+- **Phases 3–7**: Ready to proceed sequentially (Job Ingestion Adapters -> Hybrid Matching Engine -> AI Resume Improver & PDF/DOCX Exporter -> Application Analytics -> E2E Hardening).
+
+> **Note**: The initial CLI prototype (`resume_parser.py`) remains preserved in the root directory for historical reference.
