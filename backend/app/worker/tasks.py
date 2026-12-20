@@ -9,12 +9,18 @@ from app.worker.celery_app import celery_app
 
 @celery_app.task(name="app.worker.tasks.scheduled_job_sync")
 def scheduled_job_sync() -> dict[str, int]:
-    """Scheduled hook for Phase 3 authorized job-source ingestion adapters."""
-    with SessionLocal() as db:
-        enabled_count = db.query(JobSource).filter(JobSource.is_enabled.is_(True)).count()
-    logger.info("Scheduled job sync heartbeat checked enabled_sources=%d", enabled_count)
-    return {"enabled_sources": enabled_count}
+    """Import public employer listings from configured boards."""
+    from app.services.job_ingestion import BOARDS, sync_board
 
+    counts = {}
+    for token in BOARDS:
+        try:
+            with SessionLocal() as db:
+                counts[token] = sync_board(db, token)
+                db.commit()
+        except Exception:
+            logger.exception("Job board sync failed for %s", token)
+    return counts
 
 @celery_app.task(name="app.worker.tasks.expire_stale_jobs")
 def expire_stale_jobs(stale_days: int = 30) -> dict[str, int]:
