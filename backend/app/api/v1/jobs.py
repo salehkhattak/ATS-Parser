@@ -1,9 +1,12 @@
+import re
+
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session, joinedload
 
 from app.api.deps import get_current_user
 from app.core.database import get_db
-from app.models.job import Job, JobSource, SavedJob
+from app.models.job import Company, Job, JobSource, SavedJob
+from app.models.resume import Resume, ResumeVersion
 from app.models.user import User
 from app.schemas.job import (
     JobCardResponse,
@@ -13,6 +16,53 @@ from app.schemas.job import (
 )
 
 router = APIRouter(prefix="/jobs", tags=["Jobs"])
+
+
+def _contains_term(text: str, term: str) -> bool:
+    return bool(re.search(r"(?<!\w)" + re.escape(term.lower()) + r"(?!\w)", text.lower()))
+
+
+def _resume_preferences(db: Session, user: User) -> tuple[list[str], list[str]]:
+    resume = (
+        db.query(Resume).filter(Resume.user_id == user.id)
+        .order_by(Resume.is_primary.desc(), Resume.updated_at.desc()).first()
+    )
+    skills: list[str] = []
+    roles = list(user.profile.target_roles or []) if user.profile else []
+    if resume:
+        version = db.query(ResumeVersion).filter(
+            ResumeVersion.resume_id == resume.id, ResumeVersion.id == resume.current_version_id
+        ).first()
+        if version:
+            profile = version.structured_profile or {}
+            skills = list(dict.fromkeys(
+                str(s).strip() for s in (profile.get("technical_skills", [])
+                + profile.get("skills", []) + profile.get("tools_and_technologies", []))
+                if isinstance(s, str) and len(s.strip()) >= 2
+            ))
+            roles += [e["title"] for e in profile.get("work_experience", [])
+                      if isinstance(e, dict) and e.get("title")]
+    return skills, roles
+
+
+def _skill_pattern(skills: list[str]) -> re.Pattern | None:
+    terms = sorted(set(s.lower() for s in skills), key=len, reverse=True)
+    return re.compile(r"(?<!\w)(?:" + "|".join(map(re.escape, terms)) + r")(?!\w)") if terms else None
+
+
+def _rank_job(job: Job, skills: list[str], roles: list[str], pattern=None) -> tuple[float, list[str]]:
+    title = job.title.lower()
+    body = title + " " + (job.description or "").lower()
+    pattern = pattern or _skill_pattern(skills)
+    found = {m.group() for m in pattern.finditer(body)} if pattern else set()
+    matched = [s for s in skills if s.lower() in found]
+    ignored = {"senior", "junior", "lead", "staff", "the", "of", "and", "intern"}
+    title_words = set(re.findall(r"\w+", title)) - ignored
+    role_overlap = max((len(title_words & (set(re.findall(r"\w+", r.lower())) - ignored))
+                        / max(1, len(set(re.findall(r"\w+", r.lower())) - ignored))
+                        for r in roles), default=0)
+    score = min(100, round(60 * min(1, len(matched) / 4) + 40 * role_overlap))
+    return score, matched
 
 
 def _serialize_job_card(job: Job, saved_ids: set[str]) -> JobCardResponse:
@@ -61,6 +111,7 @@ def list_jobs(
     employment_type: str | None = Query(default=None),
     experience_level: str | None = Query(default=None),
     source: str | None = Query(default=None),
+    recommended: bool = Query(default=False),
     salary_min: int | None = Query(default=None, ge=0),
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=20, ge=1, le=100),
@@ -73,8 +124,11 @@ def list_jobs(
         .filter(Job.is_active.is_(True))
     )
     if q:
-        pattern = f"%{q.strip()}%"
-        query = query.filter(Job.title.ilike(pattern) | Job.description.ilike(pattern))
+        for word in q.split():
+            pattern = "%" + word.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
+            query = query.filter(Job.title.ilike(pattern, escape="\\") |
+                                 Job.description.ilike(pattern, escape="\\") |
+                                 Job.company.has(Company.name.ilike(pattern, escape="\\")))
     if country:
         query = query.filter(Job.country.ilike(f"%{country.strip()}%"))
     if location:
@@ -88,9 +142,30 @@ def list_jobs(
     if salary_min is not None:
         query = query.filter(Job.salary_max >= salary_min)
     if company:
-        query = query.join(Job.company).filter(Job.company.has(name=company.strip()))
+        query = query.filter(Job.company.has(name=company.strip()))
     if source:
         query = query.join(Job.source).filter(JobSource.provider_key == source.strip().lower())
+
+    saved_ids = {
+        row[0] for row in db.query(SavedJob.job_id).filter(SavedJob.user_id == current_user.id).all()
+    }
+    if recommended:
+        skills, roles = _resume_preferences(db, current_user)
+        pattern = _skill_pattern(skills)
+        ranked = []
+        for job in query.order_by(Job.collected_at.desc(), Job.id).all():
+            score, matched = _rank_job(job, skills, roles, pattern)
+            if score > 0:
+                ranked.append((score, matched, job))
+        ranked.sort(key=lambda item: item[0], reverse=True)
+        total = len(ranked)
+        items = []
+        for score, matched, job in ranked[(page - 1) * page_size:page * page_size]:
+            card = _serialize_job_card(job, saved_ids)
+            card.estimated_match_score = score
+            card.matched_skills = matched
+            items.append(card)
+        return JobListResponse(total=total, page=page, page_size=page_size, items=items)
 
     total = query.count()
     jobs = (
@@ -100,10 +175,6 @@ def list_jobs(
         .all()
     )
 
-    saved_ids = {
-        row[0]
-        for row in db.query(SavedJob.job_id).filter(SavedJob.user_id == current_user.id).all()
-    }
     return JobListResponse(
         total=total,
         page=page,

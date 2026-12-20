@@ -228,6 +228,7 @@ export interface JobCardItem {
   last_verified_at: string;
   is_saved: boolean;
   estimated_match_score: number | null;
+  matched_skills?: string[];
 }
 
 export interface ApplicationItem {

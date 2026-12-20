@@ -1,195 +1,112 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import {
-  Briefcase,
-  ExternalLink,
-  Globe,
-  Loader2,
-  Search,
-  ShieldCheck,
-} from "lucide-react";
+import { useEffect, useState } from "react";
+import { Briefcase, ExternalLink, Loader2, Search } from "lucide-react";
 import { api } from "@/lib/api";
-import type { JobCardItem, JobSourceItem } from "@/types/api";
-import { formatDate } from "@/lib/utils";
+import type { JobCardItem } from "@/types/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 
 export default function JobDiscoveryPage() {
-  const [sources, setSources] = useState<JobSourceItem[]>([]);
   const [jobs, setJobs] = useState<JobCardItem[]>([]);
   const [query, setQuery] = useState("");
-  const [workplace, setWorkplace] = useState("");
-  const [selectedSource, setSelectedSource] = useState("");
+  const [recommended, setRecommended] = useState(true);
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
-
-  const loadJobs = async () => {
-    setLoading(true);
-    try {
-      const params = new URLSearchParams();
-      if (query.trim()) params.set("q", query.trim());
-      if (workplace) params.set("workplace_type", workplace);
-      if (selectedSource) params.set("source", selectedSource);
-      const [sourceList, jobResp] = await Promise.all([
-        api.jobs.sources(),
-        api.jobs.list(params),
-      ]);
-      setSources(sourceList);
-      setJobs(jobResp.items);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const [error, setError] = useState("");
+  const pageSize = 20;
 
   useEffect(() => {
-    void loadJobs();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    let current = true;
+    setLoading(true);
+    setError("");
+    const timer = window.setTimeout(async () => {
+      const params = new URLSearchParams({
+        recommended: String(recommended), page: String(page), page_size: String(pageSize),
+      });
+      if (query.trim()) params.set("q", query.trim());
+      try {
+        const result = await api.jobs.list(params);
+        if (current) {
+          setJobs(result.items);
+          setTotal(result.total);
+        }
+      } catch {
+        if (current) setError("Could not load jobs. Please try again.");
+      } finally {
+        if (current) setLoading(false);
+      }
+    }, 300);
+    return () => { current = false; window.clearTimeout(timer); };
+  }, [query, recommended, page]);
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-50">
-          Job Discovery
-        </h1>
-        <p className="mt-1 text-sm text-slate-400">
-          Search normalized listings collected strictly from authorized job-board APIs and public feeds—never fabricated or scraped.
+        <h1 className="text-3xl">Job Discovery</h1>
+        <p className="mt-2 text-sm text-slate-400">
+          Explore openings ranked using skills and roles from your primary resume.
         </p>
       </div>
-
-      {/* Authorized Provider Registry Bar */}
       <Card>
-        <CardHeader className="pb-3">
-          <CardTitle className="flex items-center gap-2 text-sm">
-            <Globe className="h-4 w-4 text-sky-400" />
-            Configured Authorized Job Providers ({sources.length})
-          </CardTitle>
-          <CardDescription className="text-xs">
-            Independent provider adapters normalize listings while preserving original posting dates vs. system collection timestamps.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-wrap gap-2">
-          {sources.map((src) => (
-            <Badge
-              key={src.id}
-              variant={src.is_enabled ? "default" : "neutral"}
-              className="gap-1.5"
-            >
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-              {src.display_name}
-            </Badge>
-          ))}
-        </CardContent>
-      </Card>
-
-      {/* Filter Bar */}
-      <Card>
-        <CardContent className="grid gap-3 p-4 sm:grid-cols-4">
-          <div className="sm:col-span-2">
-            <Input
-              placeholder="Search title, skill, or keyword..."
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-            />
+        <CardContent className="space-y-4 p-5">
+          <div className="relative">
+            <Search className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
+            <Input aria-label="Search jobs" placeholder="Search role, skill, company or keyword"
+              className="pl-10" value={query}
+              onChange={(e) => { setQuery(e.target.value); setPage(1); }} />
           </div>
-          <select
-            value={workplace}
-            onChange={(e) => setWorkplace(e.target.value)}
-            className="flex h-10 w-full rounded-lg border border-slate-800 bg-navy-950/90 px-3 text-sm text-slate-200"
-          >
-            <option value="">All Workplaces</option>
-            <option value="remote">Remote</option>
-            <option value="hybrid">Hybrid</option>
-            <option value="onsite">Onsite</option>
-          </select>
-          <div className="flex gap-2">
-            <select
-              value={selectedSource}
-              onChange={(e) => setSelectedSource(e.target.value)}
-              className="flex h-10 w-full rounded-lg border border-slate-800 bg-navy-950/90 px-3 text-sm text-slate-200"
-            >
-              <option value="">All Sources</option>
-              {sources.map((s) => (
-                <option key={s.provider_key} value={s.provider_key}>
-                  {s.provider_key}
-                </option>
-              ))}
-            </select>
-            <Button onClick={loadJobs} variant="secondary">
-              <Search className="h-4 w-4" />
-            </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button variant={recommended ? "default" : "outline"} size="sm"
+              onClick={() => { setRecommended(true); setPage(1); }}>For my CV</Button>
+            <Button variant={!recommended ? "default" : "outline"} size="sm"
+              onClick={() => { setRecommended(false); setPage(1); }}>All jobs</Button>
           </div>
         </CardContent>
       </Card>
-
-      {loading ? (
-        <div className="flex items-center gap-2 py-12 text-sm text-slate-400">
-          <Loader2 className="h-4 w-4 animate-spin text-sky-400" />
-          <span>Querying job index...</span>
-        </div>
-      ) : jobs.length === 0 ? (
-        <Card className="border-dashed">
-          <CardContent className="py-14 text-center">
-            <Briefcase className="mx-auto h-8 w-8 text-slate-600" />
-            <h3 className="mt-3 text-sm font-semibold text-slate-200">
-              No ingested job listings in local database yet
-            </h3>
-            <p className="mx-auto mt-1.5 max-w-lg text-xs leading-relaxed text-slate-400">
-              Per platform integrity rules, fake or synthetic job listings are never generated. Connect provider feeds in Phase 3 (Greenhouse, Lever, Ashby, Adzuna, Remotive) to populate live normalized opportunities.
-            </p>
-            <div className="mt-4 inline-flex items-center gap-1.5 text-xs text-emerald-400">
-              <ShieldCheck className="h-4 w-4" />
-              <span>100% authentic job data policy enforced</span>
-            </div>
-          </CardContent>
-        </Card>
+      {loading ? <div className="flex items-center gap-2 py-8"><Loader2 className="h-4 w-4 animate-spin" /> Loading jobs...</div>
+      : error ? <p role="alert">{error}</p>
+      : jobs.length === 0 ? (
+        <Card><CardContent className="py-12 text-center">
+          <Briefcase className="mx-auto mb-3 h-7 w-7" />
+          <p className="font-bold">No matching jobs found</p>
+          <p className="mt-2 text-sm text-slate-400">Try a different search, browse all jobs, or upload a resume in Resume Analyzer.</p>
+        </CardContent></Card>
       ) : (
-        <div className="grid gap-4">
-          {jobs.map((job) => (
-            <Card key={job.id}>
-              <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="text-base font-semibold text-slate-100">
-                      {job.title}
-                    </h3>
-                    <Badge variant="neutral">{job.source_name}</Badge>
-                    {job.workplace_type && (
-                      <Badge variant="default" className="capitalize">
-                        {job.workplace_type}
-                      </Badge>
-                    )}
+        <>
+          <p className="text-sm text-slate-400">{total} {recommended ? "potential matches" : "openings"}</p>
+          <div className="grid gap-4">
+            {jobs.map((job) => (
+              <Card key={job.id}>
+                <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h2 className="text-lg font-bold">{job.title}</h2>
+                      {recommended && job.estimated_match_score != null &&
+                        <Badge variant="default">{job.estimated_match_score}% estimated fit</Badge>}
+                    </div>
+                    <p className="mt-1 text-sm text-slate-400">{job.company_name} · {job.location || "Location unspecified"}</p>
+                    {!!job.matched_skills?.length && <p className="mt-2 text-xs text-slate-400">
+                      Shared skills: {job.matched_skills.join(", ")}
+                    </p>}
                   </div>
-                  <div className="mt-1 text-xs text-slate-400">
-                    {job.company_name} • {job.location || "Location unspecified"}
-                  </div>
-                  <div className="mt-1.5 flex flex-wrap gap-4 font-mono text-[11px] text-slate-500">
-                    <span>Posted: {formatDate(job.posted_at)}</span>
-                    <span>Collected: {formatDate(job.collected_at)}</span>
-                  </div>
-                </div>
-                <a
-                  href={job.application_url}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  <Button size="sm" variant="secondary">
-                    Original Listing
-                    <ExternalLink className="h-3.5 w-3.5" />
-                  </Button>
-                </a>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+                  <a href={job.application_url} target="_blank" rel="noreferrer"
+                    className="inline-flex shrink-0 items-center gap-2 rounded-full border-2 border-[#29251f] px-4 py-2 text-sm font-bold">
+                    View listing <ExternalLink size={15} />
+                  </a>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+          <div className="flex items-center justify-between gap-3">
+            <Button variant="outline" disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</Button>
+            <span className="text-sm">Page {page} of {Math.ceil(total / pageSize)}</span>
+            <Button variant="outline" disabled={page * pageSize >= total} onClick={() => setPage(page + 1)}>Next</Button>
+          </div>
+        </>
       )}
     </div>
   );

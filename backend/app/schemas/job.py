@@ -41,6 +41,7 @@ class JobCardResponse(BaseModel):
     last_verified_at: datetime
     is_saved: bool = False
     estimated_match_score: float | None = None
+    matched_skills: list[str] = Field(default_factory=list)
 
 
 class JobDetailResponse(JobCardResponse):
