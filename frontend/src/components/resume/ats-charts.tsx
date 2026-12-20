@@ -15,9 +15,9 @@ import type { ATSCategoryScore } from "@/types/api";
 import { scoreBadgeTone } from "@/lib/utils";
 
 function barFillForScore(score: number): string {
-  if (score >= 80) return "#10B981"; // emerald-500
-  if (score >= 60) return "#F59E0B"; // amber-500
-  return "#F43F5E"; // rose-500
+  if (score >= 80) return "#24786D"; // emerald-500
+  if (score >= 60) return "#B87512"; // amber-500
+  return "#BC3542"; // rose-500
 }
 
 export function OverallScoreGauge({ score }: { score: number }) {
@@ -37,7 +37,7 @@ export function OverallScoreGauge({ score }: { score: number }) {
             cy="70"
             r={radius}
             fill="transparent"
-            stroke="#1E293B"
+            stroke="#C5B399"
             strokeWidth="10"
           />
           <circle
@@ -90,32 +90,32 @@ export function CategoryBarChart({
         >
           <CartesianGrid
             strokeDasharray="3 3"
-            stroke="#1E293B"
+            stroke="#C5B399"
             horizontal={false}
           />
           <XAxis
             type="number"
             domain={[0, 100]}
-            tick={{ fill: "#94A3B8", fontSize: 11 }}
-            axisLine={{ stroke: "#1E293B" }}
+            tick={{ fill: "#655748", fontSize: 11 }}
+            axisLine={{ stroke: "#C5B399" }}
             tickLine={false}
           />
           <YAxis
             dataKey="name"
             type="category"
             width={155}
-            tick={{ fill: "#CBD5E1", fontSize: 11 }}
+            tick={{ fill: "#3D3429", fontSize: 11 }}
             axisLine={false}
             tickLine={false}
           />
           <Tooltip
-            cursor={{ fill: "rgba(56, 189, 248, 0.06)" }}
+            cursor={{ fill: "rgba(200, 58, 36, 0.06)" }}
             contentStyle={{
-              backgroundColor: "#0C1322",
-              borderColor: "#1E293B",
+              backgroundColor: "#FFF6E4",
+              borderColor: "#C5B399",
               borderRadius: "0.5rem",
               fontSize: "12px",
-              color: "#F8FAFC",
+              color: "#29251F",
             }}
             formatter={(value: number) => [`${value} / 100`, "Category Score"]}
           />
